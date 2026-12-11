@@ -1,4 +1,4 @@
-import { SETTINGS, VALUE_LABEL, normalizeSite, targetKey, type SettingValue } from "./catalog";
+import { ALL_SITES, SETTINGS, VALUE_LABEL, normalizeSite, targetKey, type SettingValue } from "./catalog";
 import type { Reading, SettingsBackend } from "./backend";
 
 export interface Row {
@@ -55,12 +55,18 @@ export class Session {
   getSnapshot = () => this.snap;
 
   private emit() {
+    const differs = (key: string, row: Row) => {
+      const now = this.live.get(key);
+      return Boolean(now && now.editable && now.value !== null && now.value !== row.wanted);
+    };
     const pending: Change[] = [];
     for (const [key, row] of this.rows) {
       const now = this.live.get(key);
-      if (now && now.editable && now.value !== null && now.value !== row.wanted) {
-        pending.push({ id: row.id, site: row.site, from: now.value, to: row.wanted });
-      }
+      if (!now || !now.editable || now.value === null) continue;
+      // A site that only matches because it inherits the default needs its own rule once the default moves.
+      const defaultRow = row.site === ALL_SITES ? undefined : this.rows.get(targetKey(row.id, ALL_SITES));
+      const inherited = Boolean(defaultRow && defaultRow.wanted !== row.wanted && differs(targetKey(row.id, ALL_SITES), defaultRow));
+      if (now.value !== row.wanted || inherited) pending.push({ id: row.id, site: row.site, from: now.value, to: row.wanted });
     }
     this.snap = {
       rows: Object.fromEntries(this.rows),
@@ -91,6 +97,7 @@ export class Session {
   /** Drops every row, for a new screen. */
   clear() {
     this.rows.clear();
+    this.live.clear();
     this.error = null;
     this.lastReceipt = null;
     this.emit();

@@ -47,3 +47,29 @@ describe("Session", () => {
     expect(session.getSnapshot().pending.map((c) => c.id)).toEqual(["doNotTrackEnabled"]);
   });
 });
+
+describe("Session with inherited values", () => {
+  it("writes an exception that only matched by inheriting the old default", async () => {
+    const backend = createMockBackend();
+    await backend.write("notifications", "*", "allow");
+    backend.log.length = 0;
+    const session = new Session(backend);
+    session.want("notifications", "*", "block");
+    session.want("notifications", "mail.google.com", "allow");
+    await settle();
+    await session.apply("Quiet");
+    expect(backend.log).toEqual(["notifications|*=block", "notifications|mail.google.com=allow"]);
+  });
+
+  it("re-reads Chrome for a new screen", async () => {
+    const backend = createMockBackend();
+    const session = new Session(backend);
+    session.want("notifications", "*", "block");
+    await settle();
+    session.clear();
+    await backend.write("notifications", "*", "block");
+    session.want("notifications", "*", "block");
+    await settle();
+    expect(session.getSnapshot().pending).toEqual([]);
+  });
+});
