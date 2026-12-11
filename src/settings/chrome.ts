@@ -58,9 +58,10 @@ export const chromeBackend: SettingsBackend = {
     if (def.api === "tabs") {
       const mute = value === true;
       const tabs = await tabsFor(site);
-      // Unmuting only touches the tabs Knob muted, so tabs the user muted stay muted.
+      // Unmuting everything only touches the tabs Knob muted, so tabs the user muted stay muted.
       const ours = new Set(await this.store.get<number[]>(MUTED_KEY, []));
-      const targets = mute ? tabs.filter((t) => !t.mutedInfo?.muted) : tabs.filter((t) => ours.size === 0 || ours.has(t.id!));
+      const blanket = site === ALL_SITES && ours.size > 0;
+      const targets = mute ? tabs.filter((t) => !t.mutedInfo?.muted) : tabs.filter((t) => !blanket || ours.has(t.id!));
       const results = await Promise.allSettled(targets.map((t) => chrome.tabs.update(t.id!, { muted: mute })));
       targets.forEach((t, i) => {
         if (results[i].status !== "fulfilled") return;
@@ -80,6 +81,8 @@ export const chromeBackend: SettingsBackend = {
     if (base[id] === (value === true)) {
       await setting.clear({});
       delete base[id];
+      // The user may have changed the setting underneath since; then an override is still needed.
+      if ((await setting.get({})).value !== (value === true)) await setting.set({ value: value === true });
     } else {
       await setting.set({ value: value === true });
     }
