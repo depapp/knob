@@ -23,7 +23,8 @@ export async function snapshot(backend: SettingsBackend): Promise<Pick<GenerateR
       }
     }),
   );
-  return { current, sites };
+  // Tab titles can name private documents, and hosts are enough to resolve a site.
+  return { current, sites: sites.map((s) => ({ ...s, title: "" })) };
 }
 
 /** Strips the Gateway's `]]>openui:` envelope and any code fence, leaving plain OpenUI Lang. */

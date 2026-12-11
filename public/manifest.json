@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "description": "Say what you want from Chrome and get the exact settings, already set. Review, apply once, undo any time.",
   "minimum_chrome_version": "116",
-  "permissions": ["contentSettings", "privacy", "browsingData", "tabs", "storage", "sidePanel"],
+  "permissions": ["contentSettings", "privacy", "browsingData", "tabs", "storage", "sidePanel", "favicon"],
   "action": { "default_title": "Open Knob" },
   "side_panel": { "default_path": "index.html" },
   "background": { "service_worker": "background.js", "type": "module" },

@@ -73,7 +73,7 @@ export function buildUserMessage(req: GenerateRequest): string {
   const lines: string[] = [];
   const active = req.sites.find((s) => s.active);
   lines.push("Open sites:");
-  for (const s of req.sites.slice(0, 25)) lines.push(`- ${s.host}${s.active ? " (active)" : ""}: ${s.title.slice(0, 60)}`);
+  for (const s of req.sites.slice(0, 25)) lines.push(`- ${s.host}${s.active ? " (active)" : ""}`);
   if (!req.sites.length) lines.push("- none");
   if (active) lines.push(`Active site: ${active.host}`);
   lines.push("", "Chrome right now (setting|site = value):");

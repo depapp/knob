@@ -39,12 +39,15 @@ function Was({ now, wanted }: { now: ReturnType<typeof useRow>; wanted: unknown 
   );
 }
 
+// Chrome serves cached icons locally, so no hostname leaves the browser.
+const inExtension = typeof chrome !== "undefined" && Boolean(chrome.runtime?.id);
+
 function SiteChip({ site }: { site: string }) {
   const host = normalizeSite(site);
   if (host === ALL_SITES) return null;
   return (
     <span className="site-chip">
-      <img src={`https://www.google.com/s2/favicons?domain=${host}&sz=32`} alt="" width={14} height={14} />
+      {inExtension && <img src={chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(`https://${host}/`)}&size=32`)} alt="" width={14} height={14} />}
       {host}
     </span>
   );
@@ -182,7 +185,8 @@ const Cleanup = defineComponent({
             <SiteChip site={site} />
           </div>
           <div className="row-hint">
-            Deletes {what || "nothing"} from {range}. This can’t be undone.
+            Deletes {what || "nothing"} from {range}
+            {site !== ALL_SITES && kinds.includes("cookies") ? ", including cookies shared with the rest of its domain" : ""}. This can’t be undone.
           </div>
         </div>
         {state === "done" ? (
