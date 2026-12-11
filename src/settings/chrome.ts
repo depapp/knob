@@ -21,6 +21,9 @@ async function tabsFor(site: string) {
   return tabs.filter((t) => t.id != null && (site === ALL_SITES ? hostOf(t.url) !== "" : hostOf(t.url) === site));
 }
 
+const MUTED_KEY = "mutedByKnob";
+const BASE_KEY = "privacyBase";
+
 export const chromeBackend: SettingsBackend = {
   async read(id, site) {
     const def = SETTINGS[id];
@@ -53,12 +56,34 @@ export const chromeBackend: SettingsBackend = {
       return;
     }
     if (def.api === "tabs") {
-      for (const t of await tabsFor(site)) await chrome.tabs.update(t.id!, { muted: value === true });
+      const mute = value === true;
+      const tabs = await tabsFor(site);
+      // Unmuting only touches the tabs Knob muted, so tabs the user muted stay muted.
+      const ours = new Set(await this.store.get<number[]>(MUTED_KEY, []));
+      const targets = mute ? tabs.filter((t) => !t.mutedInfo?.muted) : tabs.filter((t) => ours.size === 0 || ours.has(t.id!));
+      const results = await Promise.allSettled(targets.map((t) => chrome.tabs.update(t.id!, { muted: mute })));
+      targets.forEach((t, i) => {
+        if (results[i].status !== "fulfilled") return;
+        if (mute) ours.add(t.id!);
+        else ours.delete(t.id!);
+      });
+      await this.store.set(MUTED_KEY, [...ours]);
+      if (targets.length > 0 && results.every((r) => r.status === "rejected")) throw new Error("Chrome refused to change these tabs");
       return;
     }
     const setting = privacySetting(def.api, id);
     if (!setting) throw new Error(`${def.label} is not available in this version of Chrome`);
-    await setting.set({ value: value === true });
+    // Writing back the value Chrome had before Knob took control hands the setting back instead of overriding it.
+    const base = await this.store.get<Record<string, boolean>>(BASE_KEY, {});
+    const now = await setting.get({});
+    if (now.levelOfControl === "controllable_by_this_extension") base[id] = now.value;
+    if (base[id] === (value === true)) {
+      await setting.clear({});
+      delete base[id];
+    } else {
+      await setting.set({ value: value === true });
+    }
+    await this.store.set(BASE_KEY, base);
   },
 
   async sites() {
