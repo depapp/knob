@@ -26,9 +26,15 @@ export async function snapshot(backend: SettingsBackend): Promise<Pick<GenerateR
   return { current, sites };
 }
 
-/** Models sometimes wrap the program in a code fence. */
+/** Strips the Gateway's `]]>openui:` envelope and any code fence, leaving plain OpenUI Lang. */
 export function clean(text: string): string {
-  return text.replace(/^\s*```[a-z-]*\n?/i, "").replace(/```\s*$/, "");
+  const end = text.search(/^\]\]>openui:(?:end|scripts)/m);
+  return (end < 0 ? text : text.slice(0, end))
+    .split("\n")
+    .filter((line) => !/^\s*(?:```|\]\]>)/.test(line))
+    .join("\n")
+    .replace(/\n?\]{1,2}$/, "")
+    .trim();
 }
 
 export async function streamProgram(req: GenerateRequest, onText: (soFar: string) => void, signal: AbortSignal): Promise<string> {

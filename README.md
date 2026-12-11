@@ -57,7 +57,7 @@ The web demo is the same panel with a pretend Chrome behind it, so you can try i
 | Variable | Used by | Meaning |
 | --- | --- | --- |
 | `THESYS_API_KEY` | server | OpenUI Gateway key. It never reaches the extension. |
-| `KNOB_MODEL` | server | Gateway model id. Default `openai/gpt-5`. |
+| `KNOB_MODEL` | server | Gateway model id. Default `google/gemini-3.6-flash-free`, which the Gateway free plan includes. |
 | `VITE_API_URL` | build | Where the panel sends requests. Default `/api/generate`. |
 
 ## How it fits together

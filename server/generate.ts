@@ -35,7 +35,7 @@ export function generate(req: GenerateRequest, signal?: AbortSignal): ReadableSt
         const gateway = new OpenAI({ apiKey, baseURL: process.env.KNOB_BASE_URL ?? "https://api.thesys.dev/v1" });
         const completion = await gateway.chat.completions.create(
           {
-            model: process.env.KNOB_MODEL ?? "openai/gpt-5",
+            model: process.env.KNOB_MODEL ?? "google/gemini-3.6-flash-free",
             messages: [
               { role: "system", content: systemPrompt() },
               { role: "user", content: buildUserMessage(req) },

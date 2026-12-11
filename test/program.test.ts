@@ -43,3 +43,14 @@ describe("buildUserMessage", () => {
     expect(text.endsWith("User: also block location")).toBe(true);
   });
 });
+
+describe("clean", () => {
+  it("unwraps the Gateway envelope, also when cut mid-stream", async () => {
+    const { clean } = await import("../src/panel/api");
+    const wrapped = ']]>openui:content?thesys=true\n```openui-lang\nroot = Screen("a", "b", [])\n$x = "block"\n```\n]]>openui:end';
+    const program = 'root = Screen("a", "b", [])\n$x = "block"';
+    expect(clean(wrapped)).toBe(program);
+    expect(clean(wrapped.slice(0, -8))).toBe(program);
+    expect(clean(program)).toBe(program);
+  });
+});
