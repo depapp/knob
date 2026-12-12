@@ -4,6 +4,8 @@ import type { Reading, SettingsBackend } from "./backend";
 export interface Row {
   id: string;
   site: string;
+  /** The mounted row that last reported, so a stale unmount cannot drop its replacement. */
+  owner?: unknown;
   /** What the screen currently shows. */
   wanted: SettingValue;
 }
@@ -80,18 +82,23 @@ export class Session {
   }
 
   /** A setting row on screen reports the value it shows. */
-  want(id: string, rawSite: string, wanted: SettingValue) {
+  want(id: string, rawSite: string, wanted: SettingValue, owner?: unknown) {
     const site = normalizeSite(rawSite);
     const key = targetKey(id, site);
     const prev = this.rows.get(key);
+    this.rows.set(key, { id, site, wanted, owner });
     if (prev?.wanted === wanted) return;
-    this.rows.set(key, { id, site, wanted });
     if (!this.live.has(key)) void this.refresh(id, site);
+    // An every-tab reading leaves out sites that have their own row.
+    if (!prev && site !== ALL_SITES && this.rows.has(targetKey(id, ALL_SITES))) void this.refresh(id, ALL_SITES);
     this.emit();
   }
 
-  forget(id: string, rawSite: string) {
-    if (this.rows.delete(targetKey(id, normalizeSite(rawSite)))) this.emit();
+  forget(id: string, rawSite: string, owner?: unknown) {
+    const key = targetKey(id, normalizeSite(rawSite));
+    if (this.rows.get(key)?.owner !== owner) return;
+    this.rows.delete(key);
+    this.emit();
   }
 
   /** Drops every row, for a new screen. */
@@ -105,7 +112,8 @@ export class Session {
 
   async refresh(id: string, site: string) {
     try {
-      this.live.set(targetKey(id, site), await this.backend.read(id, site));
+      const except = site === ALL_SITES ? [...this.rows.values()].filter((r) => r.id === id && r.site !== ALL_SITES).map((r) => r.site) : [];
+      this.live.set(targetKey(id, site), await this.backend.read(id, site, except));
     } catch {
       this.live.set(targetKey(id, site), { value: null, editable: false });
     }
@@ -128,7 +136,7 @@ export class Session {
         this.error = `${SETTINGS[c.id]?.label ?? c.id}: ${e instanceof Error ? e.message : String(e)}`;
       }
     }
-    await Promise.all(ordered.map((c) => this.refresh(c.id, c.site)));
+    for (const c of ordered) await this.refresh(c.id, c.site);
     return done;
   }
 

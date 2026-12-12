@@ -16,7 +16,8 @@ export interface Reading {
 }
 
 export interface SettingsBackend {
-  read(id: string, site: string): Promise<Reading>;
+  /** `except` lists hosts that have their own row, so an every-tab reading leaves them out. */
+  read(id: string, site: string, except?: string[]): Promise<Reading>;
   write(id: string, site: string, value: SettingValue): Promise<void>;
   sites(): Promise<SiteInfo[]>;
   cleanup(kinds: CleanupKind[], since: CleanupSince, site: string): Promise<void>;

@@ -27,7 +27,7 @@ type Rule = { base: PermissionValue; now: PermissionValue };
 const BASE_KEY = "privacyBase";
 
 export const chromeBackend: SettingsBackend = {
-  async read(id, site) {
+  async read(id, site, except = []) {
     const def = SETTINGS[id];
     if (!def) return { value: null, editable: false };
     if (def.kind === "permission") {
@@ -37,7 +37,7 @@ export const chromeBackend: SettingsBackend = {
       return { value: setting, editable: true };
     }
     if (def.api === "tabs") {
-      const tabs = await tabsFor(site);
+      const tabs = (await tabsFor(site)).filter((t) => site !== ALL_SITES || !except.includes(hostOf(t.url)));
       return { value: tabs.length > 0 && tabs.every((t) => t.mutedInfo?.muted), editable: tabs.length > 0 };
     }
     const setting = privacySetting(def.api, id);

@@ -61,6 +61,8 @@ What to include
 Wording
 - Title: the outcome, 2 to 5 words, no trailing period. Summary: one plain sentence.
 - Row labels are optional. Add one only when it is clearer than the setting name, such as a site's common name.
+- A Switch label names what is active when the switch is on, matching the setting name's direction. Never label a switch with the opposite action ("Block…", "Disable…", "Stop…") for a setting that allows or enables something; say that in the summary instead.
+- The summary and Cleanup text only promise what the rows on the screen do.
 - Group titles are 1 to 3 words.
 
 Order

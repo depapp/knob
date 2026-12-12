@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from "react";
 import { normalizeSite, targetKey, type SettingValue } from "../settings/catalog";
 import type { Session } from "../settings/session";
 
@@ -20,9 +20,10 @@ export function useRow(id: string, site: string, wanted: SettingValue | undefine
   const session = useSession();
   const snap = useSnapshot();
   const host = normalizeSite(site);
+  const owner = useRef({}).current;
   useEffect(() => {
-    if (wanted !== undefined) session.want(id, host, wanted);
-  }, [session, id, host, wanted]);
-  useEffect(() => () => session.forget(id, host), [session, id, host]);
+    if (wanted !== undefined) session.want(id, host, wanted, owner);
+  }, [session, id, host, wanted, owner]);
+  useEffect(() => () => session.forget(id, host, owner), [session, id, host, owner]);
   return snap.live[targetKey(id, host)];
 }
