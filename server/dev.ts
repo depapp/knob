@@ -27,7 +27,8 @@ createServer(async (req, res) => {
   const raw = Buffer.concat(chunks);
   const request = new Request(`http://localhost:${port}${req.url}`, {
     method: req.method,
-    headers: req.headers as Record<string, string>,
+    // The socket address is the only caller identity this server can trust.
+    headers: { ...(req.headers as Record<string, string>), "x-real-ip": req.socket.remoteAddress ?? "unknown" },
     body: req.method === "POST" ? raw : undefined,
   });
   const response =

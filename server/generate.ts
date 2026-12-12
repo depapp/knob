@@ -78,8 +78,8 @@ export function allow(ip: string, now = Date.now(), limit = Number(process.env.K
   return true;
 }
 
-const clientIp = (request: Request) =>
-  request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+/** Set by the host from the connection (Vercel, server/dev.ts), never taken from the caller. */
+const clientIp = (request: Request) => request.headers.get("x-real-ip") ?? "unknown";
 
 /** Fetch-style handler shared by the Vercel function and the local dev server. */
 export async function handle(request: Request): Promise<Response> {
