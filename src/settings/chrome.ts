@@ -22,6 +22,8 @@ async function tabsFor(site: string) {
 }
 
 const MUTED_KEY = "mutedByKnob";
+const RULES_KEY = "contentRules";
+type Rule = { base: PermissionValue; now: PermissionValue };
 const BASE_KEY = "privacyBase";
 
 export const chromeBackend: SettingsBackend = {
@@ -51,8 +53,26 @@ export const chromeBackend: SettingsBackend = {
     const def = SETTINGS[id];
     if (!def) throw new Error(`Unknown setting ${id}`);
     if (def.kind === "permission") {
-      const primaryPattern = site === ALL_SITES ? "<all_urls>" : `*://${site}/*`;
-      await contentSetting(id).set({ primaryPattern, setting: value as PermissionValue });
+      const setting = contentSetting(id);
+      const rules = await this.store.get<Record<string, Record<string, Rule>>>(RULES_KEY, {});
+      const mine = (rules[id] ??= {});
+      mine[site] ??= { base: (await this.read(id, site)).value as PermissionValue, now: value as PermissionValue };
+      mine[site].now = value as PermissionValue;
+      const set = (target: string, to: PermissionValue) =>
+        setting.set({ primaryPattern: target === ALL_SITES ? "<all_urls>" : `*://${target}/*`, setting: to });
+      if (Object.values(mine).every((r) => r.now === r.base)) {
+        // Chrome cannot remove one rule, so hand the setting back once every rule is at its starting value.
+        await setting.clear({});
+        delete rules[id];
+        for (const [target, rule] of Object.entries(mine)) {
+          if ((await this.read(id, target)).value === rule.base) continue;
+          await set(target, rule.base);
+          (rules[id] ??= {})[target] = rule;
+        }
+      } else {
+        await set(site, value as PermissionValue);
+      }
+      await this.store.set(RULES_KEY, rules);
       return;
     }
     if (def.api === "tabs") {
