@@ -48,7 +48,7 @@ export async function streamProgram(req: GenerateRequest, onText: (soFar: string
   if (!res.ok || !res.body) {
     const detail = await res.text().catch(() => "");
     throw new Error(
-      res.status === 402 ? "The Knob server is out of model credits." : detail.slice(0, 200) || `The Knob server answered ${res.status}.`,
+      res.status === 402 ? "The Knob server is out of model credits." : res.status === 429 ? "Too many requests. Try again in a minute." : detail.slice(0, 200) || `The Knob server answered ${res.status}.`,
     );
   }
   const reader = res.body.getReader();

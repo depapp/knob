@@ -62,10 +62,32 @@ export const CORS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
+const WINDOW_MS = 60_000;
+const hits = new Map<string, number[]>();
+
+/** Per-instance sliding window; enough to stop one caller draining the model quota. */
+export function allow(ip: string, now = Date.now(), limit = Number(process.env.KNOB_RATE_LIMIT ?? 12)): boolean {
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= limit) {
+    hits.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) for (const [key, times] of hits) if (now - times[times.length - 1] >= WINDOW_MS) hits.delete(key);
+  return true;
+}
+
+const clientIp = (request: Request) =>
+  request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+
 /** Fetch-style handler shared by the Vercel function and the local dev server. */
 export async function handle(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: CORS });
+  if (!allow(clientIp(request))) {
+    return new Response("Too many requests. Try again in a minute.", { status: 429, headers: { ...CORS, "Retry-After": "60" } });
+  }
   let req: GenerateRequest;
   try {
     req = parseRequest(await request.json());
