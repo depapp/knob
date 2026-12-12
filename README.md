@@ -4,7 +4,7 @@
 
 Built with [OpenUI](https://www.openui.com) for the [Burn The Chat](https://www.burnthechat.com) buildathon (Application track).
 
-**Try it:** [knob-phi.vercel.app](https://knob-phi.vercel.app/) is the same panel with a pretend Chrome behind it. Install the extension to change real settings.
+**Try it:** [knob.web.id](https://knob.web.id/) is the same panel with a pretend Chrome behind it. Install the extension to change real settings.
 
 > "Stop every site asking for notifications, except Gmail"
 >
@@ -39,7 +39,7 @@ Press `</>` in the panel to watch the OpenUI Lang behind any screen.
 
 ```bash
 npm install
-VITE_API_URL=https://knob-phi.vercel.app/api/generate npm run build
+VITE_API_URL=https://knob.web.id/api/generate npm run build
 ```
 
 Then open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and pick the `dist` folder. Click the Knob icon to open the side panel.
