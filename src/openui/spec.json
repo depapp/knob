@@ -1,0 +1,430 @@
+{
+  "root": "Screen",
+  "components": {
+    "Screen": {
+      "signature": "Screen(title: string, summary: string, sections: (Group | Presets | Note | DeepLink | Cleanup)[])",
+      "description": "The whole answer: a settings screen. `title` names the outcome in 2 to 5 words. `summary` is one sentence saying what applying it will do."
+    },
+    "Group": {
+      "signature": "Group(title: string, rows: (Permission | Switch | Cleanup | DeepLink | Note)[])",
+      "description": "A titled card of related rows."
+    },
+    "Permission": {
+      "signature": "Permission(setting: \"notifications\" | \"location\" | \"camera\" | \"microphone\" | \"popups\" | \"cookies\" | \"javascript\" | \"images\" | \"automaticDownloads\", site: string, value: $binding<\"allow\" | \"block\" | \"ask\" | \"session_only\">, label?: string)",
+      "description": "One site permission, for one site or as the default for all sites. Bind `value` to a $variable holding the value this screen should set. `site` is a bare host such as \"mail.google.com\", or \"*\" for the default."
+    },
+    "Switch": {
+      "signature": "Switch(setting: \"thirdPartyCookiesAllowed\" | \"doNotTrackEnabled\" | \"hyperlinkAuditingEnabled\" | \"referrersEnabled\" | \"topicsEnabled\" | \"fledgeEnabled\" | \"adMeasurementEnabled\" | \"safeBrowsingEnabled\" | \"searchSuggestEnabled\" | \"spellingServiceEnabled\" | \"translationServiceEnabled\" | \"passwordSavingEnabled\" | \"autofillAddressEnabled\" | \"autofillCreditCardEnabled\" | \"alternateErrorPagesEnabled\" | \"networkPredictionEnabled\" | \"muted\", value: $binding<boolean>, label?: string, site?: string)",
+      "description": "One on/off Chrome setting. Bind `value` to a $variable holding true or false, the state this screen should set. Only \"muted\" takes a `site`."
+    },
+    "Presets": {
+      "signature": "Presets(items: Preset[])",
+      "description": "A row of 2 to 4 Preset buttons, for requests where the user may want a stricter or looser version."
+    },
+    "Preset": {
+      "signature": "Preset(label: string, action: ActionExpression)",
+      "description": "A button that moves several rows at once without applying anything. Give it Action([@Set($a, ...), @Set($b, ...)])."
+    },
+    "Cleanup": {
+      "signature": "Cleanup(kinds: \"cache\" | \"cookies\" | \"history\" | \"downloads\"[], since: \"hour\" | \"day\" | \"week\" | \"all\", site?: string, label?: string)",
+      "description": "A one-off delete of browsing data. It runs only when the user presses its button and cannot be undone. With a `site`, only \"cookies\" and \"cache\" apply and the range is always all time."
+    },
+    "DeepLink": {
+      "signature": "DeepLink(page: \"searchEngine\" | \"passwords\" | \"appearance\" | \"startup\" | \"downloads\" | \"languages\" | \"sync\" | \"siteSettings\" | \"sound\" | \"ads\" | \"security\" | \"performance\" | \"accessibility\" | \"extensions\" | \"shortcuts\" | \"defaultBrowser\" | \"clearData\", reason: string)",
+      "description": "A link to the Chrome page for something an extension is not allowed to change. Say in `reason` exactly what to change there."
+    },
+    "Note": {
+      "signature": "Note(text: string, tone?: \"info\" | \"warning\")",
+      "description": "One short sentence of context or warning. Use sparingly."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Screen": {
+        "$ref": "#/$defs/Screen"
+      },
+      "Group": {
+        "$ref": "#/$defs/Group"
+      },
+      "Permission": {
+        "$ref": "#/$defs/Permission"
+      },
+      "Switch": {
+        "$ref": "#/$defs/Switch"
+      },
+      "Presets": {
+        "$ref": "#/$defs/Presets"
+      },
+      "Preset": {
+        "$ref": "#/$defs/Preset"
+      },
+      "Cleanup": {
+        "$ref": "#/$defs/Cleanup"
+      },
+      "DeepLink": {
+        "$ref": "#/$defs/DeepLink"
+      },
+      "Note": {
+        "$ref": "#/$defs/Note"
+      }
+    },
+    "required": [
+      "Screen",
+      "Group",
+      "Permission",
+      "Switch",
+      "Presets",
+      "Preset",
+      "Cleanup",
+      "DeepLink",
+      "Note"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Screen": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Group"
+                },
+                {
+                  "$ref": "#/$defs/Presets"
+                },
+                {
+                  "$ref": "#/$defs/Note"
+                },
+                {
+                  "$ref": "#/$defs/DeepLink"
+                },
+                {
+                  "$ref": "#/$defs/Cleanup"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "summary",
+          "sections"
+        ],
+        "additionalProperties": false,
+        "description": "The whole answer: a settings screen. `title` names the outcome in 2 to 5 words. `summary` is one sentence saying what applying it will do."
+      },
+      "Group": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Permission"
+                },
+                {
+                  "$ref": "#/$defs/Switch"
+                },
+                {
+                  "$ref": "#/$defs/Cleanup"
+                },
+                {
+                  "$ref": "#/$defs/DeepLink"
+                },
+                {
+                  "$ref": "#/$defs/Note"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "rows"
+        ],
+        "additionalProperties": false,
+        "description": "A titled card of related rows."
+      },
+      "Permission": {
+        "type": "object",
+        "properties": {
+          "setting": {
+            "type": "string",
+            "enum": [
+              "notifications",
+              "location",
+              "camera",
+              "microphone",
+              "popups",
+              "cookies",
+              "javascript",
+              "images",
+              "automaticDownloads"
+            ]
+          },
+          "site": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "block",
+              "ask",
+              "session_only"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "setting",
+          "site",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One site permission, for one site or as the default for all sites. Bind `value` to a $variable holding the value this screen should set. `site` is a bare host such as \"mail.google.com\", or \"*\" for the default."
+      },
+      "Switch": {
+        "type": "object",
+        "properties": {
+          "setting": {
+            "type": "string",
+            "enum": [
+              "thirdPartyCookiesAllowed",
+              "doNotTrackEnabled",
+              "hyperlinkAuditingEnabled",
+              "referrersEnabled",
+              "topicsEnabled",
+              "fledgeEnabled",
+              "adMeasurementEnabled",
+              "safeBrowsingEnabled",
+              "searchSuggestEnabled",
+              "spellingServiceEnabled",
+              "translationServiceEnabled",
+              "passwordSavingEnabled",
+              "autofillAddressEnabled",
+              "autofillCreditCardEnabled",
+              "alternateErrorPagesEnabled",
+              "networkPredictionEnabled",
+              "muted"
+            ]
+          },
+          "value": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "setting",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One on/off Chrome setting. Bind `value` to a $variable holding true or false, the state this screen should set. Only \"muted\" takes a `site`."
+      },
+      "Cleanup": {
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "cache",
+                "cookies",
+                "history",
+                "downloads"
+              ]
+            }
+          },
+          "since": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "all"
+            ]
+          },
+          "site": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kinds",
+          "since"
+        ],
+        "additionalProperties": false,
+        "description": "A one-off delete of browsing data. It runs only when the user presses its button and cannot be undone. With a `site`, only \"cookies\" and \"cache\" apply and the range is always all time."
+      },
+      "DeepLink": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "enum": [
+              "searchEngine",
+              "passwords",
+              "appearance",
+              "startup",
+              "downloads",
+              "languages",
+              "sync",
+              "siteSettings",
+              "sound",
+              "ads",
+              "security",
+              "performance",
+              "accessibility",
+              "extensions",
+              "shortcuts",
+              "defaultBrowser",
+              "clearData"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "description": "A link to the Chrome page for something an extension is not allowed to change. Say in `reason` exactly what to change there."
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "One short sentence of context or warning. Use sparingly."
+      },
+      "Presets": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Preset"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "A row of 2 to 4 Preset buttons, for requests where the user may want a stricter or looser version."
+      },
+      "Preset": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "label",
+          "action"
+        ],
+        "additionalProperties": false,
+        "description": "A button that moves several rows at once without applying anything. Give it Action([@Set($a, ...), @Set($b, ...)])."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}
