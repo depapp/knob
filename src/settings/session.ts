@@ -98,6 +98,8 @@ export class Session {
     const key = targetKey(id, normalizeSite(rawSite));
     if (this.rows.get(key)?.owner !== owner) return;
     this.rows.delete(key);
+    const site = normalizeSite(rawSite);
+    if (site !== ALL_SITES && this.rows.has(targetKey(id, ALL_SITES))) void this.refresh(id, ALL_SITES);
     this.emit();
   }
 
