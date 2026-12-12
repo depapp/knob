@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { generateSystemPrompt } from "@openuidev/lang-core";
 import spec from "../src/openui/spec.json" with { type: "json" };
-import { EXAMPLES, INSTRUCTIONS, buildUserMessage, type GenerateRequest } from "../src/openui/prompt";
+import { EXAMPLES, INSTRUCTIONS, buildUserMessage, type GenerateRequest } from "../src/openui/prompt.js";
 
 const MAX_INTENT = 400;
 
