@@ -4,6 +4,8 @@
 
 Built with [OpenUI](https://www.openui.com) for the [Burn The Chat](https://www.burnthechat.com) buildathon (Application track).
 
+**Try it:** [knob-phi.vercel.app](https://knob-phi.vercel.app/) is the same panel with a pretend Chrome behind it. Install the extension to change real settings.
+
 > "Stop every site asking for notifications, except Gmail"
 >
 > Knob answers with a screen, not a paragraph: two rows, "Every other site: Block" and "Gmail: Allow", each showing what Chrome has now and what it will change to.
@@ -37,7 +39,7 @@ Press `</>` in the panel to watch the OpenUI Lang behind any screen.
 
 ```bash
 npm install
-VITE_API_URL=https://<your-knob-server>/api/generate npm run build
+VITE_API_URL=https://knob-phi.vercel.app/api/generate npm run build
 ```
 
 Then open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and pick the `dist` folder. Click the Knob icon to open the side panel.
@@ -58,6 +60,7 @@ The web demo is the same panel with a pretend Chrome behind it, so you can try i
 | --- | --- | --- |
 | `THESYS_API_KEY` | server | OpenUI Gateway key. It never reaches the extension. |
 | `KNOB_MODEL` | server | Gateway model id. Default `google/gemini-3.6-flash-free`, which the Gateway free plan includes. |
+| `KNOB_RATE_LIMIT` | server | Requests allowed per minute from one address. Default `12`. |
 | `VITE_API_URL` | build | Where the panel sends requests. Default `/api/generate`. |
 
 ## How it fits together
