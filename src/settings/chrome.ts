@@ -56,7 +56,12 @@ export const chromeBackend: SettingsBackend = {
       const setting = contentSetting(id);
       const rules = await this.store.get<Record<string, Record<string, Rule>>>(RULES_KEY, {});
       const mine = (rules[id] ??= {});
-      mine[site] ??= { base: (await this.read(id, site)).value as PermissionValue, now: value as PermissionValue };
+      if (!mine[site]) {
+        const seen = (await this.read(id, site)).value as PermissionValue;
+        const all = mine[ALL_SITES];
+        // A site still following a default Knob already changed started at that default's starting value.
+        mine[site] = { base: all && seen === all.now ? all.base : seen, now: seen };
+      }
       mine[site].now = value as PermissionValue;
       const set = (target: string, to: PermissionValue) =>
         setting.set({ primaryPattern: target === ALL_SITES ? "<all_urls>" : `*://${target}/*`, setting: to });
