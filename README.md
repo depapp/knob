@@ -1,5 +1,7 @@
 # Knob
 
+https://github.com/user-attachments/assets/614ed99e-a245-431d-aa42-cce00157afdc
+
 **Chrome settings by intent.** Say what you want from Chrome and get the exact settings, already set. Review them, press Apply once, undo any time.
 
 Built with [OpenUI](https://www.openui.com) for the [Burn The Chat](https://www.burnthechat.com) buildathon (Application track).
